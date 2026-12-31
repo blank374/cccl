@@ -74,6 +74,9 @@ file(
   "${v1_test_dir}/*.cpp"
 )
 
+# Segmented radix sort currently uses the v1 NVRTC backend only.
+list(REMOVE_ITEM test_srcs "test_segmented_radix_sort.cpp")
+
 foreach (test_src IN LISTS test_srcs)
   cccl_c_parallel_v2_add_test(test_target "${v1_test_dir}/${test_src}")
 endforeach()

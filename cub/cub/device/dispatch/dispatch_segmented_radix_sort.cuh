@@ -26,7 +26,6 @@
 #include <cub/detail/launcher/cuda_runtime.cuh>
 #include <cub/detail/logging.cuh>
 #include <cub/detail/null_type.cuh>
-#include <cub/detail/policy_selector.cuh>
 #include <cub/detail/ptx_version.cuh>
 #include <cub/detail/sync_stream.cuh>
 #include <cub/device/dispatch/dispatch_common.cuh>
@@ -43,7 +42,6 @@
 #include <cuda/std/__algorithm/max.h>
 #include <cuda/std/__algorithm/min.h>
 #include <cuda/std/__cstddef/types.h>
-#include <cuda/std/__execution/env.h>
 #include <cuda/std/__limits/numeric_limits.h>
 #include <cuda/std/__type_traits/decay.h>
 #include <cuda/std/__type_traits/is_empty.h>
@@ -723,7 +721,7 @@ CUB_RUNTIME_FUNCTION _CCCL_FORCEINLINE cudaError_t invoke_passes(
   void* allocations[2]             = {};
   const size_t allocation_sizes[2] = {
     is_overwrite_okay ? 0 : num_items * kernel_source.KeySize(),
-    (is_overwrite_okay || keys_only) ? 0 : num_items * sizeof(ValueT),
+    (is_overwrite_okay || keys_only) ? 0 : num_items * kernel_source.ValueSize(),
   };
 
   if (const auto error =
@@ -896,8 +894,17 @@ template <SortOrder Order,
           typename ValueT,
           typename BeginOffsetIteratorT,
           typename EndOffsetIteratorT,
-          typename DecomposerT           = identity_decomposer_t,
-          typename TuningEnvT            = ::cuda::std::execution::env<>,
+          typename DecomposerT    = identity_decomposer_t,
+          typename PolicySelector = policy_selector_from_types<KeyT, ValueT, SegmentSizeT>,
+          typename KernelSource   = DeviceSegmentedRadixSortKernelSource<
+            PolicySelector,
+            Order,
+            KeyT,
+            ValueT,
+            BeginOffsetIteratorT,
+            EndOffsetIteratorT,
+            SegmentSizeT,
+            DecomposerT>,
           typename KernelLauncherFactory = CUB_DETAIL_DEFAULT_KERNEL_LAUNCHER_FACTORY>
 CUB_RUNTIME_FUNCTION _CCCL_FORCEINLINE cudaError_t dispatch(
   void* d_temp_storage,
@@ -912,26 +919,14 @@ CUB_RUNTIME_FUNCTION _CCCL_FORCEINLINE cudaError_t dispatch(
   int end_bit,
   bool is_overwrite_okay,
   cudaStream_t stream,
-  DecomposerT decomposer = {},
-  TuningEnvT             = {})
+  DecomposerT decomposer                 = {},
+  PolicySelector policy_selector         = {},
+  KernelSource kernel_source             = {},
+  KernelLauncherFactory launcher_factory = {})
 {
-  using default_policy_selector_t = policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
-  using policy_selector_t =
-    policy_selector_from_tuning_env_t<TuningEnvT, SegmentedRadixSortPolicy, default_policy_selector_t>;
 #if _CCCL_HAS_CONCEPTS()
-  static_assert(segmented_radix_sort_policy_selector<policy_selector_t>);
+  static_assert(segmented_radix_sort_policy_selector<PolicySelector>);
 #endif // _CCCL_HAS_CONCEPTS()
-
-  auto kernel_source = DeviceSegmentedRadixSortKernelSource<
-    policy_selector_t,
-    Order,
-    KeyT,
-    ValueT,
-    BeginOffsetIteratorT,
-    EndOffsetIteratorT,
-    SegmentSizeT,
-    DecomposerT>{};
-  auto launcher_factory = KernelLauncherFactory{};
 
   if (num_items == 0 || num_segments == 0 || (begin_bit == end_bit && is_overwrite_okay))
   {
@@ -947,7 +942,7 @@ CUB_RUNTIME_FUNCTION _CCCL_FORCEINLINE cudaError_t dispatch(
   {
     return error;
   }
-  const SegmentedRadixSortPolicy active_policy = policy_selector_t{}(cc);
+  const SegmentedRadixSortPolicy active_policy = policy_selector(cc);
 
   _CUB::detail::log_dispatch("DeviceSegmentedRadixSort", cc, active_policy);
 

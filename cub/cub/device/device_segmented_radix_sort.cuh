@@ -30,6 +30,7 @@
 #include <cub/detail/env_dispatch.cuh>
 #include <cub/detail/null_type.cuh>
 #include <cub/device/dispatch/dispatch_segmented_radix_sort.cuh>
+#include <cub/device/dispatch/tuning/tuning_segmented_radix_sort.cuh>
 #include <cub/util_namespace.cuh>
 
 #include <cuda/__nvtx/nvtx.h>
@@ -267,8 +268,10 @@ public:
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
     DoubleBuffer<ValueT> d_values(const_cast<ValueT*>(d_values_in), d_values_out);
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
           storage,
           bytes,
@@ -283,7 +286,7 @@ public:
           false,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -457,8 +460,10 @@ public:
     // Signed integer type for global offsets
     using SegmentSizeT = ::cuda::std::int32_t;
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
           storage,
           bytes,
@@ -473,7 +478,7 @@ public:
           true,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -607,23 +612,26 @@ public:
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
     DoubleBuffer<ValueT> d_values(const_cast<ValueT*>(d_values_in), d_values_out);
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        false,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          false,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @rst
@@ -757,23 +765,26 @@ public:
 
     using SegmentSizeT = ::cuda::std::int32_t;
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        true,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          true,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @rst
@@ -948,8 +959,10 @@ public:
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
     DoubleBuffer<ValueT> d_values(const_cast<ValueT*>(d_values_in), d_values_out);
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
           storage,
           bytes,
@@ -964,7 +977,7 @@ public:
           false,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -1141,8 +1154,10 @@ public:
     // Signed integer type for global offsets
     using SegmentSizeT = ::cuda::std::int32_t;
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
           storage,
           bytes,
@@ -1157,7 +1172,7 @@ public:
           true,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -1291,23 +1306,26 @@ public:
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
     DoubleBuffer<ValueT> d_values(const_cast<ValueT*>(d_values_in), d_values_out);
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        false,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          false,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @rst
@@ -1441,23 +1459,26 @@ public:
 
     using SegmentSizeT = ::cuda::std::int32_t;
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        true,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, ValueT, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          true,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @}
@@ -1616,8 +1637,10 @@ public:
     DoubleBuffer<KeyT> d_keys(const_cast<KeyT*>(d_keys_in), d_keys_out);
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
           storage,
           bytes,
@@ -1632,7 +1655,7 @@ public:
           false,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -1795,8 +1818,10 @@ public:
     // Null value type
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
           storage,
           bytes,
@@ -1811,7 +1836,7 @@ public:
           true,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -1933,23 +1958,26 @@ public:
     DoubleBuffer<KeyT> d_keys(const_cast<KeyT*>(d_keys_in), d_keys_out);
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        false,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          false,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @rst
@@ -2074,23 +2102,26 @@ public:
     // Null value type
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        true,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Ascending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          true,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @rst
@@ -2245,8 +2276,10 @@ public:
     DoubleBuffer<KeyT> d_keys(const_cast<KeyT*>(d_keys_in), d_keys_out);
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
           storage,
           bytes,
@@ -2261,7 +2294,7 @@ public:
           false,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -2423,8 +2456,10 @@ public:
     // Null value type
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(
-      d_temp_storage, temp_storage_bytes, env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      d_temp_storage, temp_storage_bytes, env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
         return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
           storage,
           bytes,
@@ -2439,7 +2474,7 @@ public:
           true,
           stream,
           /* decomposer */ {},
-          tuning_env);
+          policy_selector);
       });
   }
 
@@ -2559,23 +2594,26 @@ public:
     DoubleBuffer<KeyT> d_keys(const_cast<KeyT*>(d_keys_in), d_keys_out);
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        false,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          false,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @rst
@@ -2700,23 +2738,26 @@ public:
     // Null value type
     DoubleBuffer<NullType> d_values;
 
-    return _CUB::detail::dispatch_with_env(env, [&](auto tuning_env, void* storage, size_t& bytes, auto stream) {
-      return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
-        storage,
-        bytes,
-        d_keys,
-        d_values,
-        num_items,
-        num_segments,
-        d_begin_offsets,
-        d_end_offsets,
-        begin_bit,
-        end_bit,
-        true,
-        stream,
-        /* decomposer */ {},
-        tuning_env);
-    });
+    using default_policy_selector =
+      detail::segmented_radix_sort::policy_selector_from_types<KeyT, NullType, SegmentSizeT>;
+    return _CUB::detail::dispatch_with_env_and_tuning<default_policy_selector>(
+      env, [&](auto policy_selector, void* storage, size_t& bytes, auto stream) {
+        return _CUB::detail::segmented_radix_sort::dispatch<SortOrder::Descending, SegmentSizeT>(
+          storage,
+          bytes,
+          d_keys,
+          d_values,
+          num_items,
+          num_segments,
+          d_begin_offsets,
+          d_end_offsets,
+          begin_bit,
+          end_bit,
+          true,
+          stream,
+          /* decomposer */ {},
+          policy_selector);
+      });
   }
 
   //! @}

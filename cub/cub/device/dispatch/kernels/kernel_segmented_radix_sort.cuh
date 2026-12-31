@@ -181,7 +181,7 @@ __launch_bounds__(
       volatile SegmentSizeT reverse_counts_in[radix_digits];
       volatile SegmentSizeT reverse_counts_out[radix_digits];
       typename DigitScanT::TempStorage scan;
-    };
+    } scan_storage;
 
   } temp_storage;
 
@@ -223,7 +223,7 @@ __launch_bounds__(
 
       if ((threads_per_block == radix_digits) || (bin_idx < radix_digits))
       {
-        temp_storage.reverse_counts_in[bin_idx] = bin_count[track];
+        temp_storage.scan_storage.reverse_counts_in[bin_idx] = bin_count[track];
       }
     }
 
@@ -236,7 +236,7 @@ __launch_bounds__(
 
       if ((threads_per_block == radix_digits) || (bin_idx < radix_digits))
       {
-        bin_count[track] = temp_storage.reverse_counts_in[radix_digits - bin_idx - 1];
+        bin_count[track] = temp_storage.scan_storage.reverse_counts_in[radix_digits - bin_idx - 1];
       }
     }
   }
@@ -244,7 +244,7 @@ __launch_bounds__(
   // Scan
   SegmentSizeT bin_offset[bins_tracked_per_thread]; // The scatter base offset within the segment for each digit value
                                                     // in this pass (valid in the first RADIX_DIGITS threads)
-  DigitScanT(temp_storage.scan).ExclusiveSum(bin_count, bin_offset);
+  DigitScanT(temp_storage.scan_storage.scan).ExclusiveSum(bin_count, bin_offset);
 
   if (Order == SortOrder::Descending)
   {
@@ -256,7 +256,7 @@ __launch_bounds__(
 
       if ((threads_per_block == radix_digits) || (bin_idx < radix_digits))
       {
-        temp_storage.reverse_counts_out[bin_idx] = bin_offset[track];
+        temp_storage.scan_storage.reverse_counts_out[bin_idx] = bin_offset[track];
       }
     }
 
@@ -269,7 +269,7 @@ __launch_bounds__(
 
       if ((threads_per_block == radix_digits) || (bin_idx < radix_digits))
       {
-        bin_offset[track] = temp_storage.reverse_counts_out[radix_digits - bin_idx - 1];
+        bin_offset[track] = temp_storage.scan_storage.reverse_counts_out[radix_digits - bin_idx - 1];
       }
     }
   }
